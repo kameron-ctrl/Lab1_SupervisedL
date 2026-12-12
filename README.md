@@ -24,7 +24,7 @@ Lab1_SupervisedL/
 
 ## Data
 The dataset is **synthetic**: it is generated with NumPy (`np.random.seed(42)`),
-with 50 examples per animal class.
+with 50 examples per animal class (200 animals in total).
 
 | Feature | Meaning |
 |---|---|
@@ -32,7 +32,7 @@ with 50 examples per animal class.
 | `height_cm` | shoulder height in centimeters |
 | `tail_to_body` | tail length divided by body length |
 
-**Label:** `Rat, Dog, Lion` 
+**Label:** `animal` (Rat, Dog, Lion, spider)
 
 | File | Description |
 |---|---|
@@ -44,7 +44,7 @@ with 50 examples per animal class.
 ## Method
 1. Separate features (`X`) from labels (`y`).
 2. Split into training (70%) and test (30%) data with `stratify=y`.
-3. Train a `DecisionTreeClassifier` (`max_depth = 1, `random_state = 42`).
+3. Train a `DecisionTreeClassifier` (`max_depth = 3`, `random_state = 42`).
 4. Predict the test data and evaluate with accuracy, a classification report
    and a confusion matrix.
 
@@ -61,22 +61,22 @@ model = joblib.load("models/decision_tree.joblib")
 ```
 
 ## Results
-**Test accuracy: 66.7%** 
+**Test accuracy: 100%** (60 of 60 test animals, `max_depth = 3`)
 
 ![Labeled data](figures/01_labeled_data_scatter.png)
 *Each dot is an animal. The classes sit in different regions of the plot.*
 
 ![Decision tree](figures/02_decision_tree.png)
-*The yes/no rule(s) the model learned. First split feature: weight_kg.*
+*The yes/no rule(s) the model learned. First split feature: height_cm, then tail_to_body (spider vs. Rat) and weight_kg (Dog vs. Lion).*
 
 ![Confusion matrix](figures/03_confusion_matrix.png)
-*Rows = true animal, columns = predicted animal. Most confused classes: Lion misclassified as Dog.*
+*Rows = true animal, columns = predicted animal. Every test animal lands on the diagonal, so no classes were confused.*
 
 ## Discussion
 1. **Why do we need labels?** The computer needs labels as a grader needs an answer key. Without them the computer has no way of knowing what each animal is or check whether it's correct or not.
 2. **What would the model predict for a cat, and why is that a problem?** It would most likely say dog or maybe even rat because it can only pick from the 3 animal choices. "I don't know" isn't a choice it has. 
-3. **Which feature did the tree use first, and why?** It used weight(kg) first because it gives the cleanest and quickest seperation. 
-4. **How does `max_depth` affect accuracy?** The lower the depth the less amount of question it can ask. When the depth is higher the machine has the opportunity to ask follow up questions to ensure accuracy. 
+3. **Which feature did the tree use first, and why?** It used height (cm) first. Spiders and rats are under about 21 cm tall and dogs and lions are taller, so one question splits the four animals into two clean pairs. Then tail ratio separates spider from rat, and weight separates dog from lion.
+4. **How does `max_depth` affect accuracy?** With `max_depth = 1` the tree can ask only one question (height ≤ 20.9 cm), which gives just two answers for four animals. Test accuracy drops to **50%** (30 of 60): every dog is predicted as a lion and every rat as a spider. With `max_depth = 3` (depth 2 is already enough) it can ask follow-up questions and gets **100%** (60 of 60). A deeper tree can separate more classes, but too much depth on noisy data can lead to overfitting.
 
 ## How to Run
 1. Open the project on the NRP JupyterHub.
